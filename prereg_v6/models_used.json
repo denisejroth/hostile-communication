@@ -1,0 +1,26 @@
+{
+  "qwen38_27b": {
+    "repo": "Qwen/Qwen3.8-27B",
+    "commit": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+    "chat_kwargs": {
+      "enable_thinking": false
+    },
+    "max_new_tokens": 1024
+  },
+  "gemma4_31b": {
+    "repo": "google/gemma-4-31B-it",
+    "commit": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+    "chat_kwargs": {
+      "enable_thinking": false
+    },
+    "max_new_tokens": 1024
+  },
+  "glimmer_30b": {
+    "repo": "meta-models/Muse-Glimmer-30B",
+    "commit": "cec94fcfd6512f2cfe708138c32533b346ea4f69",
+    "chat_kwargs": {
+      "reasoning_strength": "low"
+    },
+    "max_new_tokens": 2048
+  }
+}
