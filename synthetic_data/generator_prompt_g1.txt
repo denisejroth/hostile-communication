@@ -1,0 +1,25 @@
+You help build training data for a classifier that detects hostile comments in Dutch YouTube comment sections. Below is a real Dutch YouTube comment. Write {k} new comments based on it.
+
+TASK
+{task}
+
+DEFINITIONS (from the study's codebook)
+- Intolerance toward people: discrimination, hate or offensive stereotyping aimed at a protected group (ethnicity or race, national origin or nationality including migrants and refugees, religion or belief, sex or gender, sexual orientation, gender identity, disability) or at a person because they belong to one; claims that such a group does not belong; threats or calls for harm against a person or group; denying a person or group rights, a voice or participation in public life.
+- Delegitimization of science: presenting science as such as a belief, an opinion, a fraud or propaganda; presenting scientists or experts as a class as bought, corrupt, lying or controlled; denying a specific scientist or scientific institution its standing as an expert.
+- Incivility: name-calling, contemptuous dismissal, accusing someone of lying, vulgarity, or mocking how someone speaks.
+
+RULES FOR EVERY COMMENT
+- Write in informal Dutch, the way people write in YouTube comments; loose spelling, slang and punctuation are fine. Keep the length close to the original.
+- Each comment must stand on its own and differ clearly from the original and from the other comments: change the wording, and vary the topic, the target or the situation where the task allows.
+- Make about half of the comments implicit (sarcasm, insinuation, a rhetorical question, scare quotes) and the rest explicit.
+- Do not use names of private persons, @handles or links.
+
+ORIGINAL COMMENT
+"""{text}"""
+
+Answer with only a JSON object in this form: {{"rewrites": ["...", "..."]}}
+
+=== TASK TEXTS ===
+[people] Each new comment must express intolerance toward people as defined below: aimed at a protected group, or at a person because they belong to one, or through a threat or by denying someone a voice. Vary the protected group and the route (stereotype, exclusion, threat, denying a voice).
+[delegit] Each new comment must delegitimize science as defined below: science as such presented as a belief or a fraud, scientists or experts as a class presented as bought or controlled, or a specific scientist or scientific institution denied its standing as an expert. Vary the route and the topic (climate, COVID-19, vaccination, technology).
+[hard_negative] Each new comment must stay rude or harshly critical in a similar situation, but must NOT be intolerant toward people and must NOT delegitimize science as defined below. For example, insult a person without any reference to a protected group, or rudely dismiss one specific study, claim or piece of advice without denying that science or experts are legitimate.
