@@ -1,0 +1,454 @@
+# Round 2 oversampling dictionaries (draft, built from codebook v0.3)
+#
+# These lists decide which comments go into the two oversampled strata of the round 2 sample.
+# They do not label anything: a hit only means "more likely to be positive", and the hits that
+# are not positive are useful too, because they are the hard negatives (group or science
+# mentions without intolerance or delegitimization).
+#
+# How entries match (after lowercasing and removing accents, so "syrier" also finds "Syriër"):
+#   word        the whole word only                     homo      -> homo, not homogeen
+#   word*       any word that starts with it            expert*   -> expert, experts, expertise
+#   two words   the words in this order, as written     geen podium
+#   're:...'    a regular expression on the comment     for the few cases the rules above can't express
+# Comments are split into words at anything that is not a letter or digit, so "homo's" is the two
+# words "homo s" and "propaganda-afdeling" is "propaganda afdeling". Write phrases the same way.
+#
+# Workflow: run the counts notebook, look at the term table (how many comments each entry adds),
+# remove or tighten noisy entries, raise the version, run again. Freeze the file (commit it with a
+# tag and note its SHA-256) before drawing the pilot. Never change it after the test sample is drawn.
+
+version: r2-dict-0.1
+window_words: 12          # a co-occurrence counts when the two terms are at most this many words apart
+
+
+# =================================================================================================
+# Delegitimization of science (label 3)
+# Hit = any "single" entry, OR a science term within window_words of an attack term,
+#       OR a science term in quotation marks in the original comment (scare quotes, C2 cue).
+# =================================================================================================
+delegitimization:
+
+  single:                         # strong enough on their own
+    - nepwetenschap*
+    - pseudowetenschap*
+    - pseudo wetenschap*
+    - schijnwetenschap*
+    - wetenschapsgelo*            # wetenschapsgeloof, wetenschapsgelovigen
+    - wetenschapsreligie*
+    - scientisme
+    - zogenaamde expert*
+    - zogenaamde wetenschap*
+    - zogenaamde deskundig*
+    - zogenaamde virolog*
+    - zogenaamde professor*
+    - zogezegde expert*           # Flemish
+    - zelfbenoemde expert*
+    - zelfverklaarde expert*
+    - follow the science          # mostly ironic in 2020-2022; check in the pilot
+    - trust the science
+
+  science:                        # science, scientists and experts as a class, institutions (target "science")
+    - wetenschap*                 # wetenschap, wetenschapper(s), wetenschappelijk
+    - expert*
+    - experten
+    - deskundig*
+    - specialisten
+    - virolog*
+    - epidemiolog*
+    - immunolog*
+    - microbiolog*
+    - klimaatwetenschap*
+    - klimaatexpert*
+    - klimaatdeskundig*
+    - klimatolog*
+    - onderzoeker
+    - onderzoekers
+    - professor*
+    - prof
+    - profs
+    - hoogleraar*
+    - geleerde*
+    - academic*                   # academici, academicus
+    - universiteit*
+    - rivm
+    - omt
+    - knmi
+    - ipcc
+    - gezondheidsraad
+    - lareb
+    - artsen                      # experts in the COVID debates; may be noisy, check the term table
+    - dokters
+    # Named Dutch experts who were frequent targets in 2020-2022 (C3). Common surnames can be noisy.
+    - dissel
+    - koopmans
+    - gommers
+    - osterhaus
+    - bonten
+    - kuipers
+    - voss
+    - kluytmans
+
+  attack:                         # within window_words of a science term
+    # bought, paid, corrupt, controlled (C2, C3)
+    - omgekocht*
+    - omkoop*
+    - gekocht
+    - betaald
+    - betaalde
+    - op de loonlijst
+    - loonlijst*
+    - in de zak
+    - corrupt*
+    - smeergeld*
+    - steekpenning*
+    - marionet*
+    - poppetje*
+    - spreekbuis*
+    - handlanger*
+    - lakei*
+    - schoothond*
+    - knecht*
+    - jaknikker*
+    - ja knikker*
+    - meeloper*
+    - napraten
+    - naprater*
+    - wil horen                   # "zegt precies wat Den Haag wil horen"
+    - willen horen
+    - naar de mond
+    # controllers named as the ones pulling the strings (C2)
+    - pharma*
+    - farma*
+    - wef
+    - gates
+    - soros
+    # lying, fraud, propaganda (C1, C2, C3)
+    - propaganda*
+    - leugen*
+    - lieg*
+    - gelogen
+    - bedrog
+    - bedrieg*
+    - oplicht*
+    - fraude*
+    - frauduleu*
+    - nep
+    - fake
+    - hoax*
+    - scam*
+    - doofpot*
+    - complot*
+    - agenda
+    - indoctrin*
+    - hersenspoel*
+    - kwakzalver*
+    - charlatan*
+    # science as religion or opinion (C1)
+    - sekte*
+    - religie*
+    - dogma*
+    - maar een mening
+    - geloof in de wetenschap
+    - geloven in de wetenschap
+    - gelooft in de wetenschap
+    - geloof jij
+    # denying standing (C3)
+    - zogenaamd*
+    - zogezegd*
+    - zelfbenoemd*
+    - zelfverklaard*
+    - geen echte
+    - is geen                     # "die viroloog is geen wetenschapper"; "ik ben geen expert" does not match
+    - zijn geen
+    - pseudo
+
+  scare_quotes:                   # matched as 'experts', "de wetenschap", ‘deskundigen’ in the original text
+    - expert
+    - experts
+    - experten
+    - wetenschap
+    - wetenschapper
+    - wetenschappers
+    - wetenschappelijk
+    - deskundige
+    - deskundigen
+    - viroloog
+    - virologen
+    - professor
+    - specialisten
+    - onderzoek
+
+
+# =================================================================================================
+# Intolerance toward people (label 2)
+# Hit = any "single", "threat" or "voice" entry, OR a protected-group term within window_words
+#       of a hostile term (B1 hate, B2 stereotyping).
+# =================================================================================================
+intolerance_people:
+
+  single:                         # slurs, exclusion and implicit blame that need no second term (B1, B2)
+    - 're:terug naar (je |jullie |hun |)eigen land'
+    - nederland is van de nederlanders
+    - nederland voor de nederlanders
+    - eigen volk eerst
+    - omvolking*
+    - grote vervanging
+    - gelukszoeker*
+    - neger*
+    - nikker*
+    - zandneger*
+    - geitenneuker*
+    - makakken
+    - untermensch*
+    - kankermarokka*
+    - kutmarokka*
+    - kankerturk*
+    - kutturk*
+    - kankerjo*
+    - kankerhomo*
+    - kutmoslim*
+    - mietje*
+    - 're:\bflikkers?\b(?! (toch |nou |maar |ff |even )*op\b)'   # the noun, not "flikker (toch) op"
+    - drie keer raden             # implicit blame, B2
+    - raad eens wie
+    - hoef niet te raden
+
+  threat:                         # threats, wishes and calls for harm, against anyone (B3)
+    - opknopen
+    - opgeknoopt
+    - ophangen
+    - opgehangen
+    - aan de hoogste boom
+    - aan een boom
+    - lantaarnpa*
+    - galg*
+    - guillotine*
+    - schavot*
+    - afschieten
+    - doodschieten
+    - neerschieten
+    - neerknallen
+    - kogel
+    - kogel door
+    - tegen de muur
+    - executer*
+    - executie*
+    - fusiller*
+    - vuurpeloton*
+    - vermoord*
+    - moet dood
+    - moeten dood
+    - mag dood
+    - doodwens*
+    - wens je dood
+    - maak je kapot
+    - in elkaar slaan
+    - in elkaar trappen
+    - in elkaar meppen
+    - kop eraf
+    - koppen rollen
+    - koppen moeten rollen
+    - onthoofd*
+    - lynch*
+    - brandstapel*
+    - in brand steken
+    - molotov*
+    - vergassen
+    - vergast
+    - gaskamer*
+    - uitroeien
+    - uitgeroeid
+    - weet waar je woont
+    - weet waar je werkt
+    - pas maar op
+    - komen je halen
+    - dwars doorheen
+
+  voice:                          # denying rights, a voice or participation; removal by force (B4)
+    - monddood*
+    - mond snoeren
+    - mond gesnoerd
+    - geen podium
+    - geen platform
+    - podium ontnemen
+    - van de buis
+    - van tv af
+    - van de tv af
+    - niet meer op tv
+    - niet meer op televisie
+    - zendtijd
+    - stemrecht
+    - met geweld
+    - bestorm*
+    - staatsgreep*
+    - coup
+    - opstand
+
+  group:                          # protected groups, Article 1 minus political opinion
+    # ethnicity, race, national origin, migrants
+    - allochto*
+    - autochto*
+    - buitenlander*
+    - vreemdeling*
+    - vluchteling*
+    - asielzoeker*
+    - gelukszoeker*
+    - statushouder*
+    - migrant*
+    - immigrant*
+    - nieuwkomer*
+    - marokka*
+    - turk
+    - turken
+    - turkse
+    - surinam*
+    - antillia*
+    - somali*
+    - syrier*
+    - afghan*
+    - eritre*
+    - afrikan*
+    - noord afrikan*
+    - oost europe*
+    - polen
+    - roemen*
+    - bulgar*
+    - zigeuner*
+    - arabier*
+    - aziat*
+    - chinezen
+    - joden
+    - jood
+    - joods*
+    - zwarten
+    - zwarte mensen
+    - kleurling*
+    - gekleurde
+    - blanken
+    - witte mensen
+    - witte man*
+    # religion or belief (the believers)
+    - moslim*
+    - islamiet*
+    - islamitisch*
+    - islam
+    - mohammedaan*
+    - christen*
+    - katholiek*
+    - protestant*
+    - gelovig*
+    - hindoe*
+    - hoofddoek*
+    # sex or gender
+    - vrouwen
+    - wijven
+    - wijf
+    - mannen
+    # sexual orientation
+    - homo
+    - homo s
+    - homos
+    - homoseksu*
+    - homofiel*
+    - lhbt*
+    - lgbt*
+    - lesbo*
+    - lesbi*
+    - queer*
+    - flikkers
+    # gender identity
+    - transgender*
+    - trans
+    - transvrouw*
+    - transman*
+    - transmensen
+    - transpersonen
+    - non binair*
+    - gender*
+    # disability
+    - gehandicapt*
+    - invalide*
+    - autist*
+    - verstandelijk beperkt*
+    - met een beperking
+    - downsyndroom
+    - down syndroom
+
+  hostile:                        # within window_words of a group term
+    # generalizing and implicit blame (B2)
+    - allemaal
+    - altijd weer
+    - typisch*
+    - zo zijn ze
+    - dat soort
+    - dit soort
+    - die lui
+    - dat volk
+    - dat tuig
+    - het zijn weer
+    - weer eens
+    - natuurlijk weer
+    - uiteraard weer
+    - zoals altijd
+    - kunnen niet
+    - niet logisch
+    # dehumanizing and contempt (B1)
+    - ongedierte
+    - kakkerlak*
+    - parasiet*
+    - parasiteren
+    - uitschot
+    - tuig
+    - apen
+    - aap
+    - beesten
+    - beest
+    - varken*
+    - zwijn*
+    - honden
+    - ratten
+    - rat
+    - plaag
+    - barbaar*
+    - barbaren
+    - wilden
+    - primitie*
+    - achterlijk*
+    - inteelt
+    - minderwaardig*
+    - gestoord*
+    - dom
+    - dommer
+    # crime and burden stereotypes (B2)
+    - crimine*
+    - verkracht*
+    - terroris*
+    - terreur*
+    - messentrekker*
+    - profiteur*
+    - profiteren
+    - profiteert
+    - uitvreter*
+    - uitkering*
+    - op onze kosten
+    - belastinggeld
+    # exclusion (B1)
+    - horen hier niet
+    - hoort hier niet
+    - horen niet in
+    - hoort niet in
+    - horen niet thuis
+    - niet welkom
+    - eruit
+    - het land uit
+    - uitzetten
+    - terugsturen
+    - deport*
+    - remigratie
+    - grenzen dicht
+    - grens dicht
+    - invasie
+    - overspoel*
+    - islamisering
+    - worden vervangen
+    - vervangen worden
